@@ -1,0 +1,22 @@
+name: Docker CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-deploy:
+    runs-on: self-hosted
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Build Docker Image
+      run: docker build -t demo-actions-app:latest .
+
+    - name: Remove Old Container
+      run: docker rm -f inventory-app-actions || true
+
+    - name: Run New Container
+      run: docker run -d -p 8082:80 --name inventory-app-actions demo-actions-app:latest
